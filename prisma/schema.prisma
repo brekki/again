@@ -1,0 +1,28 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Entry {
+  id         String                     @id @default(uuid())
+  data       String
+  metadata   Json
+  embedding  Unsupported("vector(1536)")   // pgvector type for 1536-dimensional embeddings
+  createdAt  DateTime                   @default(now()) @map("created_at")
+  updatedAt  DateTime                   @updatedAt @map("updated_at")
+  collection String                     @default("default")
+
+  // Relations for comments
+  parentId   String?  @map("parent_id")
+  parent     Entry?   @relation("EntryComments", fields: [parentId], references: [id], onDelete: Cascade)
+  comments   Entry[]  @relation("EntryComments")
+
+  @@map("entries")
+}
